@@ -27,6 +27,16 @@ pip install -r requirements.txt
 | Ollama | 本機或區網可連線 |
 | 模型 | `qwen2.5:7b`、`nomic-embed-text` |
 
+參考環境建置（Docker）：
+
+```bash
+docker run -dit --gpus all --name Thesis_YX_Final \
+  -p 8890:8888 -p 8002:8000 \
+  -v /home/iir/work/yxwang/Thesis_YX_Final:/home \
+  --shm-size=60g \
+  nvcr.io/nvidia/pytorch:24.08-py3
+```
+
 ```bash
 ollama pull qwen2.5:7b
 ollama pull nomic-embed-text
