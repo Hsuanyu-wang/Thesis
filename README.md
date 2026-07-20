@@ -8,14 +8,9 @@
 
 ## 新環境快速上手（必讀）
 
-### 1. Clone 與安裝
+建議順序：**Docker 建置 → git clone/pull → 安裝依賴 → 放置資料 → 跑指令**。
 
-```bash
-git clone https://github.com/Hsuanyu-wang/Thesis.git
-cd Thesis
-```
-
-參考環境建置（Docker container，取代本機 venv）：
+### 1. 建置環境（Docker）
 
 ```bash
 docker run -dit --gpus all --name Thesis_YX_Final \
@@ -25,31 +20,45 @@ docker run -dit --gpus all --name Thesis_YX_Final \
   nvcr.io/nvidia/pytorch:24.08-py3
 ```
 
-進入 container 後安裝依賴（請將 volume 掛載路徑對應到實際專案目錄）：
+進入 container：
 
 ```bash
 docker exec -it Thesis_YX_Final bash
-cd /home   # 或你的專案掛載路徑
-pip install -U pip
-pip install -r requirements.txt
 ```
 
-若曾用舊版 `requirements.txt` 失敗，請先 `pip install -U pip` 後再重裝（已修正 pandas 與 graspologic 衝突）。
-
-需求：
-
-| 項目 | 建議 |
-|------|------|
-| Python | ≥ 3.10（驗證環境：3.10.12；上述 image 已含） |
-| Ollama | 本機或區網可連線 |
-| 模型 | `qwen2.5:7b`、`nomic-embed-text` |
+需求：Python ≥ 3.10（上述 image 已含）；Ollama 可連線，並準備模型 `qwen2.5:7b`、`nomic-embed-text`。
 
 ```bash
 ollama pull qwen2.5:7b
 ollama pull nomic-embed-text
 ```
 
-### 2. 放置資料（不會隨 git 下載）
+### 2. 取得程式碼（git clone / pull）
+
+```bash
+# 首次
+git clone https://github.com/Hsuanyu-wang/Thesis.git
+cd Thesis
+
+# 之後更新
+cd Thesis   # 或 volume 掛載後的專案路徑，例如 /home/Thesis
+git pull
+```
+
+請將 Docker `-v` 掛載路徑對應到實際專案目錄。
+
+### 3. 安裝環境依賴
+
+在 container 內、專案根目錄執行：
+
+```bash
+pip install -U pip
+pip install -r requirements.txt
+```
+
+若曾用舊版 `requirements.txt` 失敗，請先升級 pip 後再重裝（已修正 pandas 衝突）。
+
+### 4. 放置／替換資料（不會隨 git 下載）
 
 語料與 QA CSV **已加入 `.gitignore`**，需自行放到下列路徑（詳見 [`Data/README.md`](Data/README.md)）：
 
@@ -71,17 +80,9 @@ ollama pull nomic-embed-text
 python -c "from src.config.settings import get_settings; from src.data.processors import data_processing; get_settings(); print('ENR docs', len(data_processing(data_type='ENR')))"
 ```
 
-### 3. 設定 Ollama
+編輯 [`config.yml`](config.yml) 的 `ollama_url`（預設 `http://localhost:11434`），或執行時加 `--ollama_url`。路徑為相對專案根目錄。
 
-編輯 [`config.yml`](config.yml) 中的 `ollama_url`（預設 `http://localhost:11434`），或執行時覆蓋：
-
-```bash
-python scripts/run_evaluation.py ... --ollama_url http://<your-host>:11434
-```
-
-路徑皆為**相對專案根目錄**，換機器不必改絕對路徑。
-
-### 4. 執行評估
+### 5. 跑指令
 
 ```bash
 cd scripts
