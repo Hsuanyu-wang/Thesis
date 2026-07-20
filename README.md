@@ -13,21 +13,9 @@
 ```bash
 git clone https://github.com/Hsuanyu-wang/Thesis.git
 cd Thesis
-
-python3 -m venv .venv
-source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
 ```
 
-需求：
-
-| 項目 | 建議 |
-|------|------|
-| Python | ≥ 3.10（驗證環境：3.10.12） |
-| Ollama | 本機或區網可連線 |
-| 模型 | `qwen2.5:7b`、`nomic-embed-text` |
-
-參考環境建置（Docker）：
+參考環境建置（Docker container，取代本機 venv）：
 
 ```bash
 docker run -dit --gpus all --name Thesis_YX_Final \
@@ -36,6 +24,22 @@ docker run -dit --gpus all --name Thesis_YX_Final \
   --shm-size=60g \
   nvcr.io/nvidia/pytorch:24.08-py3
 ```
+
+進入 container 後安裝依賴（請將 volume 掛載路徑對應到實際專案目錄）：
+
+```bash
+docker exec -it Thesis_YX_Final bash
+cd /home   # 或你的專案掛載路徑
+pip install -r requirements.txt
+```
+
+需求：
+
+| 項目 | 建議 |
+|------|------|
+| Python | ≥ 3.10（驗證環境：3.10.12；上述 image 已含） |
+| Ollama | 本機或區網可連線 |
+| 模型 | `qwen2.5:7b`、`nomic-embed-text` |
 
 ```bash
 ollama pull qwen2.5:7b
