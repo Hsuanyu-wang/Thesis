@@ -30,8 +30,11 @@ docker run -dit --gpus all --name Thesis_YX_Final \
 ```bash
 docker exec -it Thesis_YX_Final bash
 cd /home   # 或你的專案掛載路徑
+pip install -U pip
 pip install -r requirements.txt
 ```
+
+若曾用舊版 `requirements.txt` 失敗，請先 `pip install -U pip` 後再重裝（已修正 pandas 與 graspologic 衝突）。
 
 需求：
 

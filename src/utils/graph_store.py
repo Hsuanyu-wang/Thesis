@@ -1,5 +1,12 @@
-# graph_store_utils.py
-from llama_index.graph_stores.neo4j import Neo4jPropertyGraphStore
+# graph_store_utils.py — optional Neo4j PropertyGraph helper
+try:
+    from llama_index.graph_stores.neo4j import Neo4jPropertyGraphStore
+except ImportError as e:  # pragma: no cover
+    raise ImportError(
+        "需要套件 llama-index-graph-stores-neo4j 才能使用 Neo4j PropertyGraph。"
+        "請執行: pip install llama-index-graph-stores-neo4j"
+    ) from e
+
 
 class SafeNeo4jStore(Neo4jPropertyGraphStore):
     def upsert_nodes(self, nodes):

@@ -18,7 +18,15 @@
 
 from .settings import ModelSettings, DataConfig, LightRAGConfig, get_settings
 
-# 建立全域單例實例
-my_settings = get_settings()
+__all__ = ["ModelSettings", "DataConfig", "LightRAGConfig", "get_settings"]
 
-__all__ = ["ModelSettings", "DataConfig", "LightRAGConfig", "get_settings", "my_settings"]
+# 延遲建立全域單例，避免 import 時就強制連線／載入模型
+my_settings = None
+
+
+def get_my_settings():
+    global my_settings
+    if my_settings is None:
+        my_settings = get_settings()
+    return my_settings
+

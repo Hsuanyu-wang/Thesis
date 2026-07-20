@@ -15,11 +15,8 @@ from src.rag.schema.evolution import (
 from src.rag.schema.schema_adaptive_consolidation import learn_schema_adaptively
 from src.rag.schema.onto_learner import learn_entity_types as onto_learn_entity_types
 
-# 2. 引用 AutoschemaKG 的相關套件
-from atlas_rag.llm_generator import LLMGenerator
-
-# 3. 引用 llama_index DynamicLLMPathExtractor
-from llama_index.core.indices.property_graph import DynamicLLMPathExtractor
+# AutoschemaKG / DynamicLLMPathExtractor：於對應 method 分支內延遲 import
+# （避免核心路徑強制依賴 faiss / atlas_rag 完整初始化）
 
 # 4. 引用 Schema Cache 管理器
 from src.rag.schema.schema_cache import SchemaCacheManager, SchemaCacheKey
@@ -477,6 +474,8 @@ def get_schema_by_method(
     elif method == "llamaindex_dynamic":
         if not text_corpus or not settings.builder_llm:
             raise ValueError("llamaindex_dynamic 需要 text_corpus 與 llm 實例")
+
+        from llama_index.core.indices.property_graph import DynamicLLMPathExtractor
             
         print(">> 初始化 DynamicLLMPathExtractor...")
         dynamic_extractor = DynamicLLMPathExtractor(

@@ -1,36 +1,12 @@
 """
-End-to-End RAG 評估框架主套件
+Enhanced_Index_GraphRAG 主套件
 
-提供完整的 RAG Pipeline 評估功能
+建議直接從子模組匯入，例如：
+  from src.config.settings import get_settings
+  from src.data.processors import data_processing
 """
 
 __version__ = "1.0.0"
-__author__ = "End-to-End RAG Team"
+__author__ = "Enhanced Index GraphRAG Team"
 
-from src.config import get_settings, ModelSettings, my_settings, DataConfig, LightRAGConfig
-from src.data import data_processing, DataProcessor, QADataLoader
-from src.evaluation import RAGEvaluator, EvaluationReporter, run_evaluation
-from src.rag.wrappers import (
-    BaseRAGWrapper,
-    VectorRAGWrapper,
-    LightRAGWrapper,
-    TemporalLightRAGWrapper,
-)
-
-__all__ = [
-    "get_settings",
-    "ModelSettings",
-    "my_settings",
-    "DataConfig",
-    "LightRAGConfig",
-    "data_processing",
-    "DataProcessor",
-    "QADataLoader",
-    "RAGEvaluator",
-    "EvaluationReporter",
-    "run_evaluation",
-    "BaseRAGWrapper",
-    "VectorRAGWrapper",
-    "LightRAGWrapper",
-    "TemporalLightRAGWrapper",
-]
+__all__ = ["__version__"]
