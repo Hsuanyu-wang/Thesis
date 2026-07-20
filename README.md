@@ -2,7 +2,7 @@
 
 論文方法交接專案：LightRAG（naive / mix）、**ISI（Iterative Schema Induction）**、**SER（Similar Entity Merge）**，以及 LlamaIndex Step Decompose / Pure LLM 對照評估。
 
-遠端倉庫：`git@github.com:Hsuanyu-wang/Thesis.git`
+遠端倉庫：`https://github.com/Hsuanyu-wang/Thesis.git`
 
 ---
 
@@ -11,7 +11,7 @@
 ### 1. Clone 與安裝
 
 ```bash
-git clone git@github.com:Hsuanyu-wang/Thesis.git
+git clone https://github.com/Hsuanyu-wang/Thesis.git
 cd Thesis
 
 python3 -m venv .venv
