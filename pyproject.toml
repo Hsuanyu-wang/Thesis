@@ -1,0 +1,27 @@
+[project]
+name = "enhanced-index-graphrag"
+version = "1.0.0"
+description = "Handover project: LightRAG naive/mix, ISI (Iterative Schema Induction), SER, Step Decompose"
+requires-python = ">=3.10"
+dependencies = [
+  "llama-index-core>=0.10.0",
+  "llama-index-llms-ollama>=0.1.0",
+  "llama-index-embeddings-ollama>=0.1.0",
+  "lightrag-hku",
+  "nano-vectordb>=0.0.4",
+  "pandas>=2.0.0",
+  "numpy>=1.24.0",
+  "pyyaml>=6.0.0",
+  "tqdm>=4.65.0",
+  "nest-asyncio>=1.5.0",
+  "networkx>=3.0",
+  "openai>=1.0.0",
+]
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*"]

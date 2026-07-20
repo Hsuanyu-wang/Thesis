@@ -1,0 +1,48 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+.venv/
+venv/
+.env
+.python-version
+
+# --- IDE / OS ---
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# --- Runtime artifacts (rebuild locally) ---
+storage/lightrag/
+storage/schema_cache/
+storage/vector_index/
+storage/graph_index/
+storage/csr_graph/
+storage/cache/
+!storage/STORAGE.md
+!storage/**/.gitkeep
+
+results/
+!results/.gitkeep
+
+# --- Dataset corpora & generated QA (do not push; place locally, see Data/README.md) ---
+Data/**/*.jsonl
+Data/**/*.csv
+Data/**/*.xlsx
+Data/**/*.xls
+# keep scripts / prompts / configs
+!Data/**/*.py
+!Data/**/*.yaml
+!Data/**/*.yml
+!Data/**/.gitkeep
+!Data/README.md
+
+# --- Logs / temp ---
+*.log
+*.tmp
+.cache/

@@ -1,0 +1,55 @@
+# Enhanced_Index_GraphRAG — frozen from verified runtime environment
+# Python 3.10.12 | verified 2026-07-20
+# Ollama models used: qwen2.5:7b, nomic-embed-text (optional eval: gemma4)
+
+# --- Core RAG stack ---
+lightrag-hku==1.4.10
+nano-vectordb==0.0.4.3
+llama-index-core==0.14.19
+llama-index-llms-ollama==0.9.1
+llama-index-embeddings-ollama==0.8.6
+
+# --- LLM / HTTP ---
+openai==2.30.0
+httpx==0.28.1
+aiohttp==3.13.3
+tiktoken==0.12.0
+tenacity==9.1.4
+pydantic==2.12.5
+
+# --- Data / config ---
+pandas==2.2.2
+numpy==1.26.4
+pyyaml==6.0.3
+tqdm==4.67.3
+nest-asyncio==1.6.0
+networkx==3.4.2
+openpyxl==3.1.5
+xlsxwriter==3.2.9
+
+# --- Evaluation (KFC and lexical metrics) ---
+evaluate==0.4.6
+rouge-score==0.1.2
+bert-score==0.3.13
+nltk==3.9.4
+jieba==0.42.1
+scikit-learn==1.7.2
+scipy==1.14.0
+
+# --- Graph / retrieval extras used by LightRAG path ---
+rank-bm25==0.2.2
+igraph==0.11.6
+graspologic==3.4.4
+umap-learn==0.5.11
+
+# --- Schema induction dependency (ISI) ---
+atlas-rag==0.0.5.post1
+
+# --- Optional: Neo4j visualization export (scripts/export_to_neo4j.py) ---
+neo4j==5.28.3
+
+# --- Optional: Timeline QA generation (Data/Ragas_GEN/Timeline_QA_*.py) ---
+# langchain-ollama
+# langchain-core
+# ragas
+# datasets

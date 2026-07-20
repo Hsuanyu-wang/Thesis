@@ -1,0 +1,28 @@
+experiment:
+  name: csr_small_v1
+  domain: csr_small
+  description: "CSR 小資料集（92筆）第一版：六軌出題（含跨實體與全域題型，Trend/Causal 使用隱含多跳 prompt）"
+
+model:
+  llm: gemma4
+  embedding: nomic-embed-text
+  base_url: "http://192.168.63.174:11434"
+
+data:
+  min_records: 3
+  max_timeline_chars: 4000
+  global_summary_chars: 500
+
+generation:
+  trend_qa:          {count: 10, prompt_version: v2_implicit}
+  causal_qa:         {count: 10, prompt_version: v2_implicit}
+  comparison_qa:     {count: 10, prompt_version: v1}
+  trap_qa:           {count: 10, prompt_version: v1}
+  cross_entity_qa:   {count: 15, prompt_version: v1}
+  global_pattern_qa: {count: 10, prompt_version: v1, sample_size: 15}
+
+evaluation:
+  quality_threshold: 0.8
+  metrics:
+    - faithfulness
+    - answer_relevancy

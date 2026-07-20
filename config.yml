@@ -1,0 +1,50 @@
+# Enhanced_Index_GraphRAG — portable config (paths relative to repo root)
+
+model:
+  ollama_url: "http://localhost:11434"
+  llm_model: "qwen2.5:7b"
+  embed_model: "nomic-embed-text"
+  embed_dim: 768
+
+builder_model:
+  ollama_url: "http://localhost:11434"
+  llm_model: "qwen2.5:7b"
+
+eval_model:
+  ollama_url: "http://localhost:11434"
+  llm_model: "qwen2.5:7b"
+
+data:
+  datasets:
+    ENR:
+      document_file_path: "Data/ENR/DeID_dialysislist_2026-02_2_clean.jsonl"
+      qa_file_path: "Data/Ragas_GEN/ENR/Timeline_QA_20260417_124713_50_0_50.csv"
+      document_loader: "bio_jsonl"
+      qa_loader: "ragas_metadata_csv"
+    TST:
+      document_file_path: "Data/TST/CSR_20260122_v4_92_clean.jsonl"
+      qa_file_path: "Data/Ragas_GEN/TST/Timeline_QA_20260418_090428_50_0_50.csv"
+      document_loader: "csr_raw_jsonl"
+      qa_loader: "ragas_metadata_csv"
+    TST_FULL:
+      document_file_path: "Data/TST_FULL/CSR_full.jsonl"
+      qa_file_path: "Data/Ragas_GEN/TST_FULL/Timeline_QA_20260418_063238_50_0_50.csv"
+      document_loader: "csr_raw_jsonl"
+      qa_loader: "ragas_metadata_csv"
+
+lightrag:
+  lightrag_language: "Chinese"
+  lightrag_storage_path_DIR: "storage/lightrag"
+  embed_max_input_chars: 2560
+  lightrag_entity_types:
+    - "Person"
+    - "Creature"
+    - "Organization"
+    - "Location"
+    - "Event"
+    - "Concept"
+    - "Method"
+    - "Content"
+    - "Data"
+    - "Artifact"
+    - "NaturalObject"
