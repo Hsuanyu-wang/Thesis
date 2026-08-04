@@ -13,7 +13,9 @@ LIGHTRAG_MODE="mix"
 THRESHOLDS=(0.9)
 RATIOS=(50)
 TEXT_MODE="name_desc"
-OLLAMA_URL="${OLLAMA_URL:-http://localhost:11434}"
+CONFIG_YML="$PROJECT_ROOT/config.yml"
+# Read model.ollama_url from config.yml; override with OLLAMA_URL=... if set
+OLLAMA_URL="${OLLAMA_URL:-$(python3 -c "import yaml,sys; print(yaml.safe_load(open(sys.argv[1]))['model']['ollama_url'])" "$CONFIG_YML")}"
 MODELS=("")
 
 ENR_QA_50_0_50="$PROJECT_ROOT/Data/Ragas_GEN/ENR/Timeline_QA_20260417_124713_50_0_50.csv"

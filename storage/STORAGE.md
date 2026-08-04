@@ -1,21 +1,26 @@
 # Storage layout (Enhanced_Index_GraphRAG)
 
-All runtime artifacts are written under this project's `storage/` (not the parent monorepo).
+All runtime artifacts are written under this project's `storage/` (not the parent monorepo).  
+**Clone 後不必預先放任何 storage**；有 `Data/` 即可從頭建圖。若已有既跑索引，可選還原以跳過建圖。
 
-## Directories
+## Directories (created on demand)
 
-| Path | Purpose |
-|------|---------|
-| `storage/lightrag/` | LightRAG NanoVectorDB + GraphML indexes |
-| `storage/schema_cache/` | Cached ISI / schema induction results |
-| `storage/vector_index/` | LlamaIndex vector indexes (if persisted) |
+| Path | Purpose | Used by handover mainline? |
+|------|---------|----------------------------|
+| `storage/lightrag/` | LightRAG NanoVectorDB + GraphML indexes | **Yes** |
+| `storage/schema_cache/` | Cached ISI / schema induction results | **Yes**（ISI） |
+| `storage/vector_index/` | LlamaIndex vector indexes (if persisted) | No（對照方法） |
+| `storage/graph_index/` | PropertyGraph indexes | No（擴充） |
+| `storage/csr_graph/` | CSR graph `.pkl` caches | No（擴充） |
+
+Empty type folders are **not** pre-created; they appear only when that path is first requested.
 
 ## LightRAG directory naming
 
 Pattern:
 
 ```text
-{data_type}_{schema_tag}_{mode}[_simmerge_t{thr}_{text_mode}]
+{data_type}_{schema_tag}_{mode}[_simmerge_t{thr}_{text_mode}][_fast_test]
 ```
 
 Examples:
@@ -29,6 +34,13 @@ Examples:
 | ISI+SER | `ENR_isi_r50_mix_simmerge_t0_90_name_desc` |
 
 `data_type` values: `ENR`, `TST`, `TST_FULL`.
+
+### ISI+SER 會產生兩個目錄（皆有效）
+
+1. **Baseline**（無 simmerge 後綴）：ISI schema 建圖結果，例如 `ENR_isi_r50_mix`
+2. **SER 副本**（含 `simmerge_…`）：自 baseline **複製**後做相似實體合併，評估讀此目錄
+
+兩者都需要；SER 不會原地改壞 baseline。
 
 ## Backend
 

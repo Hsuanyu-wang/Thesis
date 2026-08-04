@@ -10,7 +10,7 @@ from typing import Literal, Optional
 from src.project_paths import default_storage_root
 
 
-StorageType = Literal["vector_index", "graph_index", "lightrag", "csr_graph", "cache"]
+StorageType = Literal["vector_index", "graph_index", "lightrag", "csr_graph"]
 
 
 def _safe_slug(s: str) -> str:
@@ -33,18 +33,15 @@ class StorageManager:
             root_dir: Storage 根目錄路徑（預設：專案根下 storage/）
         """
         self.root_dir = root_dir or default_storage_root()
+        # 僅登記路徑；實際目錄在 get_storage_path / 各 getter 首次使用時才建立，
+        # 避免交接主線（lightrag + schema_cache）跑一次就留下空的 vector_index 等資料夾。
         self.storage_dirs = {
             "vector_index": os.path.join(self.root_dir, "vector_index"),
             "graph_index": os.path.join(self.root_dir, "graph_index"),
             "lightrag": os.path.join(self.root_dir, "lightrag"),
             "csr_graph": os.path.join(self.root_dir, "csr_graph"),
-            "cache": os.path.join(self.root_dir, "cache"),
         }
-        
-        # 確保根目錄存在
         os.makedirs(self.root_dir, exist_ok=True)
-        for storage_dir in self.storage_dirs.values():
-            os.makedirs(storage_dir, exist_ok=True)
     
     def get_storage_path(
         self,
@@ -60,7 +57,7 @@ class StorageManager:
         取得 storage 路徑
         
         Args:
-            storage_type: Storage 類型（vector_index, graph_index, lightrag, csr_graph, cache）
+            storage_type: Storage 類型（vector_index, graph_index, lightrag, csr_graph）
             data_type: 資料類型（DI, GEN）
             method: 方法名稱（hybrid, propertyindex, lightrag_default 等）
             fast_test: 是否為快速測試模式
@@ -108,6 +105,7 @@ class StorageManager:
         
         # CSR Graph 特殊處理（使用 .pkl 檔案而非目錄）
         if storage_type == "csr_graph":
+            os.makedirs(base_dir, exist_ok=True)
             full_path = os.path.join(base_dir, f"{path_name}.pkl")
         else:
             full_path = os.path.join(base_dir, path_name)
@@ -135,6 +133,7 @@ class StorageManager:
             完整的 CSR Graph cache 檔案路徑
         """
         csr_dir = self.storage_dirs["csr_graph"]
+        os.makedirs(csr_dir, exist_ok=True)
         
         path_parts = [data_type, data_mode, method]
         if fast_test:
@@ -166,23 +165,6 @@ class StorageManager:
         full_path = os.path.join(self.root_dir, "autoschema", slug)
         os.makedirs(full_path, exist_ok=True)
         return full_path
-
-    def migrate_old_storage(self, old_paths: dict) -> dict:
-        """
-        遷移舊的 storage 到新結構
-        
-        Args:
-            old_paths: 舊路徑字典，格式 {"type": "old_path"}
-        
-        Returns:
-            遷移結果字典，格式 {"old_path": "new_path"}
-        """
-        migration_map = {}
-        
-        # 此方法由 migrate_storage.py 腳本實作
-        # 這裡僅提供介面
-        
-        return migration_map
 
 
 # 全域單例

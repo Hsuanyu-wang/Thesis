@@ -54,6 +54,7 @@ scripts/run_evaluation.py          ← 評估入口
 |------|------|
 | `run_evaluation.py` | **主入口**：解析 CLI、載入設定與資料、建／載索引、跑 QA、寫結果 |
 | `main_scripts.sh` | 批次跑 naive / mix / ISI / SER（可用 `OLLAMA_URL`） |
+| `test_scripts.sh` | 冒煙：ISI+SER + `--qa_dataset_fast_test`（少文件／少題） |
 | `export_to_neo4j.py` | 可選：將 GraphML 匯入 Neo4j 可視化 |
 
 ---

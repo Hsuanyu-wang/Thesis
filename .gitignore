@@ -17,13 +17,13 @@ venv/
 *.swp
 .DS_Store
 
-# --- Runtime artifacts (rebuild locally) ---
+# --- Runtime artifacts (rebuild locally; start empty, or restore optional caches) ---
 storage/lightrag/
 storage/schema_cache/
 storage/vector_index/
 storage/graph_index/
 storage/csr_graph/
-storage/cache/
+storage/autoschema/
 !storage/STORAGE.md
 !storage/**/.gitkeep
 

@@ -11,9 +11,10 @@
 
 ```text
 Step 1  環境建置    Docker container → git clone → pip install → 設定 config.yml（模型／Ollama）
-Step 2  準備資料    放置 Data/ 語料與 QA
-        （可選）沿用既跑結果：一併放回 storage/lightrag、storage/schema_cache 可跳過建圖
+Step 2  準備資料    放置／替換 Data/ 語料與 QA（必要）
+                    storage/ 可留空，從頭建圖；有舊索引時才可選還原以加速
 Step 3  執行方法    naive / mix / ISI / SER / Step Decomposition / Pure LLM
+                    建議先 bash scripts/test_scripts.sh 冒煙，再跑 main_scripts.sh
 ```
 
 ---
@@ -100,7 +101,9 @@ python run_evaluation.py ... --ollama_url http://192.168.x.x:11434
 
 ## Step 2. 準備資料
 
-### 2.1 放置 `Data/`（語料與 QA）
+**必備的只有 `Data/`。** `storage/` 不必事先替換或還原——留空即可從頭跑 Schema induction 與建圖。
+
+### 2.1 放置 `Data/`（語料與 QA，必要）
 
 語料與 QA CSV **不進 Git**（見 `.gitignore`），需自行放置或替換為既有資料。檔名須與 `config.yml` 的 `data.datasets` 一致，否則改 config 或用 `--qa_csv` 覆蓋。詳見 [`Data/README.md`](Data/README.md)。
 
@@ -129,9 +132,11 @@ data:
 python -c "from src.config.settings import get_settings; from src.data.processors import data_processing; get_settings(); print('ENR docs', len(data_processing(data_type='ENR')))"
 ```
 
-### 2.2（可選）沿用既跑資料：`storage/lightrag`、`storage/schema_cache`
+### 2.2（可選）還原 `storage/` 以跳過建圖
 
-若已有先前跑過的產物，把兩個資料夾放回原位即可**跳過建圖與 Schema induction**（最耗時的兩步）：
+從頭跑時**不必**準備 `storage/`；第一次執行會自動寫入 `storage/lightrag/` 與（ISI 時）`storage/schema_cache/`。
+
+若已有先前跑過的產物，把對應資料夾放回原位可**跳過建圖與 Schema induction**（最耗時的兩步）：
 
 | 路徑 | 內容 | 沿用效果 |
 |------|------|----------|
@@ -253,13 +258,16 @@ python run_evaluation.py \
 
 無檢索，僅 LLM 直接作答。
 
-### 3.8 一次跑完全部（批次）
+### 3.8 冒煙測試與完整批次
 
 ```bash
-OLLAMA_URL=http://localhost:11434 bash scripts/main_scripts.sh
-```
+# 冒煙：ISI+SER，僅 2 篇建圖 + 2 題 QA（驗證流程）
+bash scripts/test_scripts.sh
 
-依序跑 ENR / TST / TST_FULL 的 naive、mix、ISI、ISI+SER、SER、Step Decomposition、Pure LLM。
+# 完整實驗：ENR / TST / TST_FULL × naive / mix / ISI / ISI+SER / SER / StepDecompose / PureLLM
+OLLAMA_URL=http://localhost:11434 bash scripts/main_scripts.sh
+# 未設 OLLAMA_URL 時改讀 config.yml 的 model.ollama_url
+```
 
 ### 3.9 常用參數
 
@@ -314,10 +322,10 @@ Thesis/
 ├── ARCHITECTURE.md      # 各子程式檔案功能說明
 ├── config.yml           # 模型（Ollama）／資料路徑／LightRAG
 ├── requirements.txt
-├── scripts/             # run_evaluation.py, main_scripts.sh, export_to_neo4j.py
+├── scripts/             # run_evaluation.py, main_scripts.sh, test_scripts.sh, export_to_neo4j.py
 ├── src/                 # 核心程式
-├── Data/                # 目錄與腳本進 git；*.jsonl / *.csv 需自備
-├── storage/             # lightrag（圖譜）、schema_cache（ISI）；可沿用既跑結果
+├── Data/                # 目錄與腳本進 git；*.jsonl / *.csv 需自備（跑專案的必要資料）
+├── storage/             # 執行後自動產生；可留空從頭建圖，或還原既跑索引加速
 └── results/             # 執行後產生評估結果
 ```
 
