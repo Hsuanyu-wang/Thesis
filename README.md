@@ -2,7 +2,7 @@
 
 論文方法交接專案：**Naive**、**LightRAG**（內部使用 mix mode）、**ISI**（Iterative Schema Induction）、**SER**（Similar Entity Merge），以及 Step Decomposition / Pure LLM 對照評估。
 
-遠端倉庫：`https://github.com/Hsuanyu-wang/Thesis.git`
+遠端倉庫：`https://github.com/Hsuanyu-wang/EI_GraphRAG.git`
 
 ---
 
@@ -28,8 +28,8 @@ cd /home
 ### 1.2 取得程式碼與依賴
 
 ```bash
-git clone https://github.com/Hsuanyu-wang/Thesis.git
-cd Thesis
+git clone https://github.com/Hsuanyu-wang/EI_GraphRAG.git
+cd EI_GraphRAG
 pip install -U pip
 pip install -r requirements.txt
 ```
@@ -90,7 +90,7 @@ python -c "from src.config.settings import get_settings; from src.data.processor
 ### 2.3 執行
 
 ```bash
-# 在專案根目錄 Thesis/
+# 在專案根目錄 EI_GraphRAG/
 # 冒煙：與 main 相同方法集合，但 ENR + 少文件／少題／較小 ISI ratio
 bash scripts/test_scripts.sh
 
@@ -148,7 +148,7 @@ python run_evaluation.py --pure_llm \
 ## 3. 專案程式碼架構（功能分類）
 
 ```text
-Thesis/
+EI_GraphRAG/
 ├── Data/              # 語料、前處理、QA 生成
 ├── src/               # 主線 pipeline
 ├── scripts/           # 執行入口
