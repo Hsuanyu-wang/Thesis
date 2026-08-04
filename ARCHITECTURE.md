@@ -57,10 +57,6 @@ scripts/run_evaluation.py
 
 詳見 [`Data/README.md`](Data/README.md)。
 
-## `other/`
-
-非主線實作（PropertyGraph、MS GraphRAG、Neo4j 匯出、PETN/EDC 等）。見 [`other/README.md`](other/README.md)。
-
 ## Storage 命名
 
 見 [`storage/STORAGE.md`](storage/STORAGE.md)。ISI+SER 會產生 baseline 與 `simmerge_…` 兩個目錄，皆有效。

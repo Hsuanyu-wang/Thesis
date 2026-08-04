@@ -55,14 +55,14 @@ from src.rag.wrappers.lightrag_wrapper import LightRAGStrategyWrapper
 from src.evaluation import run_evaluation
 from src.evaluation.reporters import run_evaluation_with_token_budget
 
-_OTHER_MOVED_MSG = (
-    "此功能實作已移至 other/，交接主線不載入。"
-    "請見 other/README.md；主線方法：lightrag / ISI / SER / step_decompose / pure_llm。"
+_UNSUPPORTED_FEATURE_MSG = (
+    "此功能不在交接主線範圍內。"
+    "主線方法：Naive / LightRAG / ISI / SER / step_decompose / pure_llm。"
 )
 
 
 def _require_other_feature(name: str) -> None:
-    raise RuntimeError(f"{name}：{_OTHER_MOVED_MSG}")
+    raise RuntimeError(f"{name}：{_UNSUPPORTED_FEATURE_MSG}")
 
 
 def _lightrag_display_name(mode: str) -> str:
@@ -559,7 +559,7 @@ def setup_advanced_vector_pipelines(args, Settings, pipelines_to_test):
     if args.adv_vector_method in moved:
         _require_other_feature(f"--adv_vector_method={args.adv_vector_method}")
     if args.adv_vector_method == "all":
-        print("⚠️ adv_vector_method=all：僅執行主線 hyde / step_decompose / query_fusion（其餘見 other/）")
+        print("⚠️ adv_vector_method=all：僅執行主線 hyde / step_decompose / query_fusion")
 
     if args.adv_vector_method in ["hyde", "all"]:
         engine = get_hyde_engine(
@@ -769,7 +769,7 @@ def _create_strategy_wrappers(args, Settings, lightrag_instance, schema_info, gr
 
 
 def _setup_ms_graphrag(args, Settings, pipelines_to_test):
-    """非主線：實作已移至 other/。"""
+    """非主線：交接套件未包含此功能。"""
     _require_other_feature("_setup_ms_graphrag")
 
 
@@ -1193,22 +1193,22 @@ def _setup_lightrag(args, Settings, pipelines_to_test):
 # ---------------------------------------------------------------------------
 
 def _setup_simplepg(args, Settings, pipelines_to_test):
-    """非主線：實作已移至 other/。"""
+    """非主線：交接套件未包含此功能。"""
     _require_other_feature("_setup_simplepg")
 
 
 def _setup_text_to_cypher(args, Settings, pipelines_to_test):
-    """非主線：實作已移至 other/。"""
+    """非主線：交接套件未包含此功能。"""
     _require_other_feature("_setup_text_to_cypher")
 
 
 def _setup_property_graph(args, Settings, pipelines_to_test):
-    """非主線：實作已移至 other/。"""
+    """非主線：交接套件未包含此功能。"""
     _require_other_feature("_setup_property_graph")
 
 
 def _setup_builder(args, Settings, pipelines_to_test):
-    """非主線：實作已移至 other/。"""
+    """非主線：交接套件未包含此功能。"""
     _require_other_feature("_setup_builder")
 
 

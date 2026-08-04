@@ -46,4 +46,20 @@ Examples:
 
 - Vector store: **nano-vectordb** (`vdb_chunks.json`, `vdb_entities.json`, `vdb_relationships.json`)
 - Graph: `graph_chunk_entity_relation.graphml`
-- Optional Neo4j: `python other/scripts/export_to_neo4j.py --graphml <path> ...`
+
+## 還原既有索引（例如舊 BIO → ENR）
+
+`main_scripts.sh` 的 LightRAG（mix）會尋找：
+
+```text
+storage/lightrag/ENR_lightrag_default_mix/
+```
+
+若你有舊目錄 `BIO_lightrag_default_mix`，可：
+
+```bash
+# 目錄名 BIO → ENR，放到專案 storage 下
+cp -r /path/to/BIO_lightrag_default_mix storage/lightrag/ENR_lightrag_default_mix
+```
+
+**可行條件**：目錄非空且含上述 graphml／vdb／kv 檔；embedding 模型與維度須與現行 `config.yml` 一致；語料須與現在的 `Data/ENR` 對應（程式只認目錄名，不驗證內容）。

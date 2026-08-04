@@ -154,7 +154,6 @@ EI_GraphRAG/
 ├── scripts/           # 執行入口
 ├── storage/           # 執行期索引（可留空）
 ├── results/           # 評估結果
-├── other/             # 非主線／擴充（不保證被 scripts 載入）
 ├── config.yml
 └── README.md
 ```
@@ -170,7 +169,6 @@ EI_GraphRAG/
 | Retrieval & generation | 同上 LightRAG pipeline | Naive／LightRAG 查詢作答 |
 | 執行與評估 | `scripts/`、`src/evaluation/` | `run_evaluation.py`、`main_scripts.sh`、`test_scripts.sh` |
 | Results | `results/` | 評估報告 |
-| 非主線 | `other/` | PropertyGraph、MS GraphRAG、Neo4j 匯出等 |
 
 主線資料流：
 
