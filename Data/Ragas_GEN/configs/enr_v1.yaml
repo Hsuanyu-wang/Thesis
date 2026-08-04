@@ -1,5 +1,5 @@
 experiment:
-  name: bio_v1
+  name: enr_v1
   domain: bio
   description: "Bio 第一版：六軌出題（含跨實體與全域題型，Trend/Causal 使用隱含多跳 prompt）"
 

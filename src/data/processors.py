@@ -341,7 +341,7 @@ class DataProcessor:
         )
 
     def _create_bio_document(self, data: dict) -> Document:
-        """（向後相容）整患者級 Document，不再由 _process_bio_jsonl 呼叫。"""
+        """（向後相容）整患者級 Document，不再由 ENR loader 呼叫。"""
         case_number = str(data.get("case_number", ""))
         doc_id = self._build_context_hash(case_number) if case_number else None
         metadata = {
@@ -367,7 +367,7 @@ class DataProcessor:
             excluded_llm_metadata_keys=hidden_keys,
         )
 
-    def _process_bio_jsonl(self) -> List[Document]:
+    def _process_enr_jsonl(self) -> List[Document]:
         """載入 Bio 透析病歷 JSONL，以透析日為單位建立 Document（每患者每日一筆）。"""
         documents = []
         with open(self.raw_file_path, "r", encoding="utf-8") as f:
@@ -518,8 +518,9 @@ class DataProcessor:
         if self.document_loader == "multihop_corpus_json":
             return self._process_multihop_corpus()
 
-        if self.document_loader == "bio_jsonl":
-            return self._process_bio_jsonl()
+        # enr_jsonl（舊字串 bio_jsonl 仍可辨識）
+        if self.document_loader in ("enr_jsonl", "bio_jsonl"):
+            return self._process_enr_jsonl()
 
         documents = []
 

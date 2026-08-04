@@ -58,7 +58,7 @@ json_parser = JsonOutputParser()
 # ==========================================
 # 2. 讀取 JSONL，依 Customer 重組時間軸
 # ==========================================
-print("\n[階段 1] 讀取 CSR 原始資料並重組客戶時間軸...")
+print("\n[階段 1] 讀取 TST 原始資料並重組客戶時間軸...")
 
 records = []
 with open(RAW_DATA_PATH, "r", encoding="utf-8") as f:

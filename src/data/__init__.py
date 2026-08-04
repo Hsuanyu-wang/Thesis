@@ -8,8 +8,8 @@ from .processors import DataProcessor, data_processing
 from .loaders import (
     QADataLoader,
     load_and_normalize_qa_by_type,
-    load_and_normalize_qa_CSR_DI,
-    load_and_normalize_qa_CSR_full,
+    load_and_normalize_qa_TST_DI,
+    load_and_normalize_qa_TST_full,
     load_and_normalize_qa_ultradomain,
 )
 
@@ -18,7 +18,7 @@ __all__ = [
     "data_processing",
     "QADataLoader",
     "load_and_normalize_qa_by_type",
-    "load_and_normalize_qa_CSR_DI",
-    "load_and_normalize_qa_CSR_full",
+    "load_and_normalize_qa_TST_DI",
+    "load_and_normalize_qa_TST_full",
     "load_and_normalize_qa_ultradomain",
 ]

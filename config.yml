@@ -19,17 +19,17 @@ data:
     ENR:
       document_file_path: "Data/ENR/DeID_dialysislist_2026-02_2_clean.jsonl"
       qa_file_path: "Data/Ragas_GEN/ENR/Timeline_QA_20260417_124713_50_0_50.csv"
-      document_loader: "bio_jsonl"
+      document_loader: "enr_jsonl"
       qa_loader: "ragas_metadata_csv"
     TST:
       document_file_path: "Data/TST/CSR_20260122_v4_92_clean.jsonl"
       qa_file_path: "Data/Ragas_GEN/TST/Timeline_QA_20260418_090428_50_0_50.csv"
-      document_loader: "csr_raw_jsonl"
+      document_loader: "tst_jsonl"
       qa_loader: "ragas_metadata_csv"
     TST_FULL:
       document_file_path: "Data/TST_FULL/CSR_full.jsonl"
       qa_file_path: "Data/Ragas_GEN/TST_FULL/Timeline_QA_20260418_063238_50_0_50.csv"
-      document_loader: "csr_raw_jsonl"
+      document_loader: "tst_jsonl"
       qa_loader: "ragas_metadata_csv"
 
 lightrag:

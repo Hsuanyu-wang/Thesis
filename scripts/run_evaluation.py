@@ -36,11 +36,6 @@ from src.data.loaders import load_and_normalize_qa_by_type
 from src.data.processors import data_processing
 from src.rag.vector import (
     get_vector_query_engine,
-    get_self_query_engine,
-    get_parent_child_query_engine,
-    get_raptor_engine,
-    get_hipporag_engine,
-    get_text_to_sql_engine,
     get_hyde_engine,
     get_step_decompose_engine,
     get_query_fusion_engine,
@@ -48,23 +43,26 @@ from src.rag.vector import (
 from src.rag.graph import (
     get_lightrag_engine,
     build_lightrag_index,
-    TemporalLightRAGPackage,
-    get_simplepg_engine,
-    get_text_to_cypher_engine,
 )
 from src.rag.schema import get_schema_by_method
 from src.rag.wrappers import (
     VectorRAGWrapper,
-    TextToSQLRAGWrapper,
     LightRAGWrapper,
     LightRAGWrapper_Original,
-    TemporalLightRAGWrapper,
     PureLLMWrapper,
-    MSGraphRAGWrapper,
 )
 from src.rag.wrappers.lightrag_wrapper import LightRAGStrategyWrapper
 from src.evaluation import run_evaluation
 from src.evaluation.reporters import run_evaluation_with_token_budget
+
+_OTHER_MOVED_MSG = (
+    "此功能實作已移至 other/，交接主線不載入。"
+    "請見 other/README.md；主線方法：lightrag / ISI / SER / step_decompose / pure_llm。"
+)
+
+
+def _require_other_feature(name: str) -> None:
+    raise RuntimeError(f"{name}：{_OTHER_MOVED_MSG}")
 
 nest_asyncio.apply()
 
@@ -542,48 +540,16 @@ def setup_vector_pipelines(args, Settings, pipelines_to_test):
 
 
 def setup_advanced_vector_pipelines(args, Settings, pipelines_to_test):
-    """設置進階 Vector RAG Pipelines"""
+    """設置進階 Vector RAG Pipelines（主線：step_decompose；hyde / query_fusion 仍可用）"""
     if args.adv_vector_method == "none":
         print("Skip Advanced Vector RAG")
         return
 
-    if args.adv_vector_method in ["self_query", "all"]:
-        engine = get_self_query_engine(
-            Settings,
-            data_mode=args.data_mode,
-            data_type=args.data_type,
-            top_k=args.top_k,
-            fast_build=args.vector_build_fast_test,
-            retrieval_max_tokens=args.retrieval_max_tokens,
-        )
-        wrapper = VectorRAGWrapper(name="Self_Query_RAG", query_engine=engine)
-        wrapper.set_retrieval_max_tokens(args.retrieval_max_tokens)
-        pipelines_to_test.append(wrapper)
-
-    if args.adv_vector_method in ["parent_child", "all"]:
-        engine = get_parent_child_query_engine(
-            Settings,
-            data_mode=args.data_mode,
-            data_type=args.data_type,
-            top_k=args.top_k,
-            fast_build=args.vector_build_fast_test,
-            retrieval_max_tokens=args.retrieval_max_tokens,
-        )
-        wrapper = VectorRAGWrapper(name="Parent_Child_RAG", query_engine=engine)
-        wrapper.set_retrieval_max_tokens(args.retrieval_max_tokens)
-        pipelines_to_test.append(wrapper)
-
-    if args.adv_vector_method in ["text_to_sql", "all"]:
-        engine = get_text_to_sql_engine(
-            Settings,
-            data_type=args.data_type,
-            fast_build=args.vector_build_fast_test,
-            retrieval_max_tokens=args.retrieval_max_tokens,
-        )
-        if engine is not None:
-            wrapper = VectorRAGWrapper(name="Text_to_SQL_RAG", query_engine=engine)
-            wrapper.set_retrieval_max_tokens(args.retrieval_max_tokens)
-            pipelines_to_test.append(wrapper)
+    moved = {"self_query", "parent_child", "text_to_sql", "raptor", "hipporag"}
+    if args.adv_vector_method in moved:
+        _require_other_feature(f"--adv_vector_method={args.adv_vector_method}")
+    if args.adv_vector_method == "all":
+        print("⚠️ adv_vector_method=all：僅執行主線 hyde / step_decompose / query_fusion（其餘見 other/）")
 
     if args.adv_vector_method in ["hyde", "all"]:
         engine = get_hyde_engine(
@@ -621,49 +587,6 @@ def setup_advanced_vector_pipelines(args, Settings, pipelines_to_test):
             retrieval_max_tokens=args.retrieval_max_tokens,
         )
         wrapper = VectorRAGWrapper(name="QueryFusion_RAG", query_engine=engine)
-        wrapper.set_retrieval_max_tokens(args.retrieval_max_tokens)
-        pipelines_to_test.append(wrapper)
-
-    if args.adv_vector_method in ["raptor", "all"]:
-        engine = get_raptor_engine(
-            Settings,
-            data_mode=args.data_mode,
-            data_type=args.data_type,
-            top_k=args.top_k,
-            fast_build=args.vector_build_fast_test,
-            retrieval_max_tokens=args.retrieval_max_tokens,
-        )
-        wrapper = VectorRAGWrapper(name="RAPTOR_RAG", query_engine=engine)
-        wrapper.set_retrieval_max_tokens(args.retrieval_max_tokens)
-        pipelines_to_test.append(wrapper)
-
-    if args.adv_vector_method in ["hipporag", "all"]:
-        # Graph-construction 消融：沿用驅動 LightRAG ITER/SER 的同一組 CLI flags
-        #   ITER：--schema_method iterative_schema_induction (+ --evolution_ratio)
-        #   SER ：--plugin_simmerge (+ --simmerge_threshold / --simmerge_text_mode)
-        hippo_use_iter = (args.schema_method == "iterative_schema_induction")
-        hippo_simmerge_th = args.simmerge_threshold if args.plugin_simmerge else None
-        engine = get_hipporag_engine(
-            Settings,
-            data_mode=args.data_mode,
-            data_type=args.data_type,
-            top_k=args.top_k,
-            fast_build=args.vector_build_fast_test,
-            retrieval_max_tokens=args.retrieval_max_tokens,
-            ppr_alpha=args.ppr_alpha,
-            use_iter_schema=hippo_use_iter,
-            evolution_ratio=args.evolution_ratio,
-            simmerge_threshold=hippo_simmerge_th,
-            simmerge_text_mode=(args.simmerge_text_mode or "name"),
-        )
-        # 將消融設定編入 wrapper name 以利結果資料夾追溯
-        _hippo_tags = []
-        if hippo_use_iter:
-            _hippo_tags.append(f"ITER{int(round(args.evolution_ratio * 100))}")
-        if hippo_simmerge_th is not None:
-            _hippo_tags.append(f"SER{str(hippo_simmerge_th).replace('.', '_')}")
-        _hippo_name = "HippoRAG" + ("_" + "_".join(_hippo_tags) if _hippo_tags else "")
-        wrapper = VectorRAGWrapper(name=_hippo_name, query_engine=engine)
         wrapper.set_retrieval_max_tokens(args.retrieval_max_tokens)
         pipelines_to_test.append(wrapper)
 
@@ -836,44 +759,8 @@ def _create_strategy_wrappers(args, Settings, lightrag_instance, schema_info, gr
 
 
 def _setup_ms_graphrag(args, Settings, pipelines_to_test):
-    """設置 Microsoft GraphRAG（先建索引，再 local/global 查詢）。"""
-    from src.rag.graph.ms_graphrag_service import ensure_ms_graphrag_index
-
-    search_mode = args.graph_retrieval
-    if search_mode in ("native", "default"):
-        search_mode = "local"
-    if search_mode not in ("local", "global"):
-        print(
-            f"⚠️ ms_graphrag 不支援 graph_retrieval={args.graph_retrieval!r}，"
-            "改為 local（請使用 --graph_retrieval local 或 global）"
-        )
-        search_mode = "local"
-
-    fast_build = args.graph_build_fast_test or args.qa_dataset_fast_test
-    print(f"🔧 設置 Microsoft GraphRAG（mode={search_mode}, fast_build={fast_build}）...")
-
-    try:
-        project_root = ensure_ms_graphrag_index(
-            settings=Settings,
-            data_type=args.data_type,
-            data_mode=args.data_mode,
-            fast_build=fast_build,
-            force_reindex=args.graphrag_force_reindex,
-        )
-    except Exception as e:
-        print(f"⚠️  GraphRAG 索引建立失敗: {e}")
-        import traceback
-        traceback.print_exc()
-        return
-
-    wrapper = MSGraphRAGWrapper(
-        project_root=project_root,
-        mode=search_mode,
-        schema_info={"method": "ms_graphrag", "mode": search_mode, "project_root": str(project_root)},
-    )
-    wrapper.set_retrieval_max_tokens(args.retrieval_max_tokens)
-    pipelines_to_test.append(wrapper)
-    print(f"✅ Microsoft GraphRAG Pipeline 設置完成: {wrapper.name}")
+    """非主線：實作已移至 other/。"""
+    _require_other_feature("_setup_ms_graphrag")
 
 
 def _apply_no_schema_entity_types(Settings) -> None:
@@ -1008,7 +895,8 @@ def _setup_lightrag(args, Settings, pipelines_to_test):
 
     # Plugin: PETN（Post-hoc Entity Type Normalization）
     if getattr(args, "plugin_petn", False):
-        from src.rag.plugins.lightrag_entity_type_normalize import (
+        _require_other_feature("--plugin_petn")
+        from src.rag.plugins.lightrag_entity_type_normalize import (  # pragma: no cover
             build_petn_custom_tag,
             ensure_petn_lightrag_index,
         )
@@ -1049,7 +937,8 @@ def _setup_lightrag(args, Settings, pipelines_to_test):
 
     # Plugin: EDC（Post-hoc Entity Description Consolidation）
     if getattr(args, "plugin_edc", False):
-        from src.rag.plugins.lightrag_entity_desc_consolidate import (
+        _require_other_feature("--plugin_edc")
+        from src.rag.plugins.lightrag_entity_desc_consolidate import (  # pragma: no cover
             build_edc_custom_tag,
             ensure_edc_lightrag_index,
         )
@@ -1074,9 +963,6 @@ def _setup_lightrag(args, Settings, pipelines_to_test):
             build_simmerge_custom_tag,
             ensure_similar_merged_lightrag_index,
         )
-        from src.rag.plugins.lightrag_simmerge_chained import (
-            ensure_simmerge_from_source_lightrag_index,
-        )
 
         th = args.simmerge_threshold if args.simmerge_threshold is not None else lc.similar_entity_merge_threshold
         tm = args.simmerge_text_mode if args.simmerge_text_mode else lc.similar_entity_merge_text_mode
@@ -1089,6 +975,9 @@ def _setup_lightrag(args, Settings, pipelines_to_test):
 
         if current_custom_tag:
             # 有前置 plugin（PETN 或 EDC），使用串接版 SER
+            from src.rag.plugins.lightrag_simmerge_chained import (
+                ensure_simmerge_from_source_lightrag_index,
+            )
             ensure_simmerge_from_source_lightrag_index(
                 Settings,
                 data_type=args.data_type,
@@ -1122,7 +1011,8 @@ def _setup_lightrag(args, Settings, pipelines_to_test):
 
     # Plugin: STSM（Schema-Typed SimMerge）
     if getattr(args, "plugin_schema_typed_simmerge", False):
-        from src.rag.plugins.lightrag_schema_typed_merge import (
+        _require_other_feature("--plugin_schema_typed_simmerge")
+        from src.rag.plugins.lightrag_schema_typed_merge import (  # pragma: no cover
             build_schema_typed_merge_tag,
             ensure_schema_typed_merge_lightrag_index,
         )
@@ -1285,28 +1175,7 @@ def _setup_lightrag(args, Settings, pipelines_to_test):
 
     # --- 7. Plugin: Temporal ---
     if args.plugin_temporal:
-        _temporal_lr_mode = (
-            args.lightrag_native_mode
-            if args.lightrag_mode == "original"
-            else (
-                args.lightrag_mode
-                if args.lightrag_mode not in ("none", "all", "original")
-                else "hybrid"
-            )
-        )
-        temporal_rag = TemporalLightRAGPackage(
-            working_dir=os.path.join(
-                Settings.lightrag_config.storage_path_DIR,
-                args.data_type + "_temporal",
-            )
-        )
-        wrapper = TemporalLightRAGWrapper(
-            name="Temporal_LightRAG",
-            rag_instance=temporal_rag,
-            mode=_temporal_lr_mode,
-            schema_info=schema_info,
-        )
-        pipelines_to_test.append(wrapper)
+        _require_other_feature("--plugin_temporal")
 
 
 # ---------------------------------------------------------------------------
@@ -1314,196 +1183,24 @@ def _setup_lightrag(args, Settings, pipelines_to_test):
 # ---------------------------------------------------------------------------
 
 def _setup_simplepg(args, Settings, pipelines_to_test):
-    """
-    設置 SimplePropertyGraph Baseline Pipeline。
-
-    --graph_retrieval:
-        vector   → VectorContextRetriever（向量相似度）
-        keyword  → LLMSynonymRetriever（關鍵字 + 同義詞）
-        ensemble → 兩者聯合（預設）
-        native   → 視為 ensemble
-    """
-    mode = args.graph_retrieval if args.graph_retrieval in ("vector", "keyword", "ensemble") else "ensemble"
-    modes_to_run = ["vector", "keyword", "ensemble"] if mode == "ensemble" and args.graph_retrieval == "native" else [mode]
-
-    for m in modes_to_run:
-        try:
-            engine = get_simplepg_engine(
-                Settings,
-                data_mode=args.data_mode,
-                data_type=args.data_type,
-                top_k=args.top_k,
-                fast_build=args.graph_build_fast_test,
-                retrieval_max_tokens=args.retrieval_max_tokens,
-                mode=m,
-            )
-            pipeline_name = f"SimplePG_{m.capitalize()}"
-            wrapper = VectorRAGWrapper(name=pipeline_name, query_engine=engine)
-            wrapper.set_retrieval_max_tokens(args.retrieval_max_tokens)
-            pipelines_to_test.append(wrapper)
-            print(f"✅ SimplePG Pipeline 設置完成: {pipeline_name}")
-        except Exception as e:
-            print(f"❌ SimplePG-{m} Pipeline 設置失敗: {e}")
-            import traceback
-            traceback.print_exc()
+    """非主線：實作已移至 other/。"""
+    _require_other_feature("_setup_simplepg")
 
 
 def _setup_text_to_cypher(args, Settings, pipelines_to_test):
-    """
-    設置 Text-to-Cypher Pipeline（需 Neo4j）。
-
-    Neo4j 連線設定透過 --neo4j_url / --neo4j_user / --neo4j_password 傳入。
-    若連線失敗，會印出清楚錯誤訊息並跳過，不中斷整體評估流程。
-    """
-    try:
-        engine = get_text_to_cypher_engine(
-            Settings,
-            data_mode=args.data_mode,
-            data_type=args.data_type,
-            top_k=args.top_k,
-            fast_build=args.graph_build_fast_test,
-            retrieval_max_tokens=args.retrieval_max_tokens,
-            neo4j_url=getattr(args, "neo4j_url", "bolt://localhost:7687"),
-            neo4j_user=getattr(args, "neo4j_user", "neo4j"),
-            neo4j_password=getattr(args, "neo4j_password", "password"),
-            neo4j_database=getattr(args, "neo4j_database", "neo4j"),
-        )
-        wrapper = VectorRAGWrapper(name="Text_to_Cypher_RAG", query_engine=engine)
-        wrapper.set_retrieval_max_tokens(args.retrieval_max_tokens)
-        pipelines_to_test.append(wrapper)
-        print("✅ Text-to-Cypher Pipeline 設置完成")
-    except RuntimeError as e:
-        print(f"⚠️  Text-to-Cypher 跳過: {e}")
-    except Exception as e:
-        print(f"❌ Text-to-Cypher Pipeline 設置失敗: {e}")
-        import traceback
-        traceback.print_exc()
+    """非主線：實作已移至 other/。"""
+    _require_other_feature("_setup_text_to_cypher")
 
 
 def _setup_property_graph(args, Settings, pipelines_to_test):
-    """設置 PropertyGraph Pipeline（UnifiedGraphBuilder + UnifiedGraphRetriever）"""
-    from src.graph_builder.unified import UnifiedGraphBuilder
-    from src.graph_retriever.unified import UnifiedGraphRetriever
-    from src.rag.wrappers import ModularGraphWrapper
-    from src.graph_retriever.base_retriever import GraphData
+    """非主線：實作已移至 other/。"""
+    _require_other_feature("_setup_property_graph")
 
-    documents = data_processing(mode=args.data_mode, data_type=args.data_type)
-    if args.graph_build_fast_test:
-        documents = documents[:2]
-
-    extractor_config = parse_extractor_config(args.pg_extractors)
-    retriever_config = parse_retriever_config(args.pg_retrievers)
-
-    combination_mode = args.graph_retrieval.replace("pg_", "") if args.graph_retrieval.startswith("pg_") else args.pg_combination_mode
-
-    print(f"📦 PropertyGraph Extractors: {list(extractor_config.keys())}")
-    print(f"🔍 PropertyGraph Retrievers: {list(retriever_config.keys())}")
-    print(f"🔗 組合模式: {combination_mode}")
-
-    try:
-        builder = UnifiedGraphBuilder(
-            settings=Settings,
-            builder_type="property_graph",
-            builder_config={"extractors": extractor_config},
-        )
-
-        graph_result = builder.build(documents)
-        gq_metrics = _run_graph_quality_check(graph_result, "property_graph")
-
-        retriever = UnifiedGraphRetriever(
-            graph_source=graph_result,
-            settings=Settings,
-            retriever_type="property_graph",
-            retriever_config=retriever_config,
-            combination_mode=combination_mode,
-        )
-
-        wrapper_name = f"PG[{args.pg_extractors}]+[{args.pg_retrievers}]"
-        wrapper = ModularGraphWrapper(
-            name=wrapper_name,
-            builder=builder,
-            retriever=retriever,
-            documents=None,
-            enable_format_conversion=True,
-        )
-        wrapper._graph_quality = gq_metrics
-
-        pg_metadata = graph_result.get("metadata", {})
-        pg_metadata["graph_index"] = graph_result.get("graph_index")
-        wrapper.graph_data = GraphData(
-            nodes=graph_result.get("nodes", []),
-            edges=graph_result.get("edges", []),
-            metadata=pg_metadata,
-            schema_info=graph_result.get("schema_info", {}),
-            storage_path=graph_result.get("storage_path"),
-            graph_format=graph_result.get("graph_format", "property_graph"),
-        )
-
-        wrapper.set_retrieval_max_tokens(args.retrieval_max_tokens)
-        pipelines_to_test.append(wrapper)
-        print(f"✅ PropertyGraph Pipeline 設置完成: {wrapper_name}")
-
-    except Exception as e:
-        print(f"❌ PropertyGraph Pipeline 設置失敗: {e}")
-        import traceback
-        traceback.print_exc()
-
-
-# ---------------------------------------------------------------------------
-# AutoSchema / Dynamic Builder Pipeline
-# ---------------------------------------------------------------------------
 
 def _setup_builder(args, Settings, pipelines_to_test):
-    """設置 AutoSchema 或 Dynamic Builder Pipeline"""
-    from src.rag.pipeline_factory import PipelineFactory
+    """非主線：實作已移至 other/。"""
+    _require_other_feature("_setup_builder")
 
-    documents = data_processing(mode=args.data_mode, data_type=args.data_type)
-    if args.graph_build_fast_test:
-        documents = documents[:2]
-
-    builder_config = {
-        "data_type": args.data_type,
-        "data_mode": args.data_mode,
-        "fast_test": args.graph_build_fast_test,
-        "schema_method": args.schema_method,
-        "sup": args.sup,
-    }
-
-    retriever_name = "lightrag"
-    retriever_config = {
-        "data_type": args.data_type,
-        "fast_test": args.graph_build_fast_test,
-        "mode": args.lightrag_mode if args.lightrag_mode not in ("none", "all") else "hybrid",
-    }
-
-    print(f"🔧 設置 {args.graph_type} Builder Pipeline...")
-
-    try:
-        pipeline = PipelineFactory.create_pipeline(
-            builder_name=args.graph_type,
-            retriever_name=retriever_name,
-            settings=Settings,
-            documents=documents,
-            builder_config=builder_config,
-            retriever_config=retriever_config,
-            top_k=args.top_k,
-            model_type=args.model_type,
-        )
-
-        if hasattr(pipeline, "set_retrieval_max_tokens"):
-            pipeline.set_retrieval_max_tokens(args.retrieval_max_tokens)
-        pipelines_to_test.append(pipeline)
-        print(f"✅ {args.graph_type} Pipeline 設置完成: {pipeline.name}")
-
-    except Exception as e:
-        print(f"⚠️  {args.graph_type} Pipeline 設置失敗: {e}")
-        import traceback
-        traceback.print_exc()
-
-
-# ---------------------------------------------------------------------------
-# build_postfix
-# ---------------------------------------------------------------------------
 
 def build_postfix(args):
     """建立結果資料夾名稱後綴"""
@@ -1768,7 +1465,8 @@ def main():
         _plugin_tag_parts.append(build_simmerge_custom_tag(_th, _tm, _th_max))
 
     if getattr(args, "plugin_schema_typed_simmerge", False):
-        from src.rag.plugins.lightrag_schema_typed_merge import build_schema_typed_merge_tag as _build_stsm_tag
+        _require_other_feature("--plugin_schema_typed_simmerge")
+        from src.rag.plugins.lightrag_schema_typed_merge import build_schema_typed_merge_tag as _build_stsm_tag  # pragma: no cover
 
         _stm_method = getattr(args, "schema_typed_merge_method", "anchored_additive_evolution")
         _stm_sim_th = getattr(args, "schema_typed_merge_sim_threshold", 0.82)

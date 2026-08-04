@@ -34,7 +34,7 @@ def _get_index_summary(data_type: str) -> str:
     """Return a domain-appropriate index summary string for the given dataset."""
     from src.config.settings import get_settings
     loader = get_settings().data_config.get_document_loader(data_type)
-    if loader == "bio_jsonl":
+    if loader in ("enr_jsonl", "bio_jsonl"):
         return "透析護理紀錄與病患醫療資料集"
     return "企業 IT 維護紀錄與客服問答集"
 
@@ -59,7 +59,7 @@ def get_hyde_engine(
     Args:
         mySettings:           Settings 物件（提供 llm）
         data_mode:            資料格式（natural_text / markdown / ...）
-        data_type:            資料集名稱（RAGAS_CSR_FULL / DI / ...）
+        data_type:            資料集名稱（ENR / TST / TST_FULL / ...）
         top_k:                向量搜尋 top-k 數量
         fast_build:           True 時只載入前 2 份文件（smoke test）
         retrieval_max_tokens: 保留參數，由 wrapper 層統一處理

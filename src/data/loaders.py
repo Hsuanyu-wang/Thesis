@@ -206,7 +206,7 @@ class QADataLoader:
         return normalized_data
 
 
-def load_and_normalize_qa_CSR_DI(csv_path: str) -> List[Dict[str, Any]]:
+def load_and_normalize_qa_TST_DI(csv_path: str) -> List[Dict[str, Any]]:
     """
     載入並正規化 CSV 格式的 QA 資料（向後兼容函數）
     
@@ -235,7 +235,7 @@ def load_and_normalize_qa_CSR_DI(csv_path: str) -> List[Dict[str, Any]]:
     return normalized_data
 
 
-def load_and_normalize_qa_CSR_full(jsonl_path: str) -> List[Dict[str, Any]]:
+def load_and_normalize_qa_TST_full(jsonl_path: str) -> List[Dict[str, Any]]:
     """
     載入並正規化 JSONL 格式的 QA 資料（向後兼容函數）
     
@@ -308,8 +308,8 @@ def _build_entity_no_mapping(document_file_path: str) -> Dict[str, List[str]]:
     從原始 JSONL 建立 entity → [NO] 映射表，供 ground_truth_ids 查找。
 
     支援兩種格式：
-    - CSR / CSR_FULL：有 Customer 與 NO 欄位，以客戶名稱為 key
-    - BIO：有 case_number 欄位（無 NO），以 case_number 為 key，值也是 case_number
+    - TST / TST_FULL：有 Customer 與 NO 欄位，以客戶名稱為 key
+    - ENR：有 case_number 欄位（無 NO），以 case_number 為 key，值也是 case_number
     """
     mapping: Dict[str, List[str]] = {}
     try:
@@ -329,7 +329,7 @@ def _build_entity_no_mapping(document_file_path: str) -> Dict[str, List[str]]:
                     continue
 
                 if "Customer" in record and "NO" in record:
-                    # CSR / CSR_FULL 格式
+                    # TST / TST_FULL 格式
                     customer = str(record["Customer"]).strip()
                     no = str(record["NO"]).strip()
                     if customer and no:
@@ -337,7 +337,7 @@ def _build_entity_no_mapping(document_file_path: str) -> Dict[str, List[str]]:
                         if no not in mapping[customer]:
                             mapping[customer].append(no)
                 elif "case_number" in record:
-                    # BIO 格式：case_number 即為 retrieved_id 對應的 original_no
+                    # ENR 格式：case_number 即為 retrieved_id 對應的 original_no
                     case_no = str(record["case_number"]).strip()
                     if case_no:
                         mapping.setdefault(case_no, [case_no])
@@ -447,10 +447,10 @@ def load_and_normalize_qa_by_type(data_type: str, qa_file_path: str = "") -> Lis
     actual_qa_file_path = qa_file_path or settings.data_config.get_qa_file_path(data_type)
     qa_loader = settings.data_config.get_qa_loader(data_type)
 
-    if qa_loader == "csr_csv":
-        return load_and_normalize_qa_CSR_DI(csv_path=actual_qa_file_path)
-    if qa_loader == "csr_jsonl":
-        return load_and_normalize_qa_CSR_full(jsonl_path=actual_qa_file_path)
+    if qa_loader in ("tst_csv", "csr_csv"):
+        return load_and_normalize_qa_TST_DI(csv_path=actual_qa_file_path)
+    if qa_loader in ("tst_jsonl", "csr_jsonl"):
+        return load_and_normalize_qa_TST_full(jsonl_path=actual_qa_file_path)
     if qa_loader == "ultradomain_jsonl":
         return load_and_normalize_qa_ultradomain(jsonl_path=actual_qa_file_path)
     if qa_loader == "multihop_jsonl":

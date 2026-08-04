@@ -103,7 +103,7 @@ class StorageManager:
         
         path_name = "_".join(path_parts)
         
-        # CSR Graph 特殊處理（使用 .pkl 檔案而非目錄）
+        # csr_graph：使用 .pkl 檔案而非目錄
         if storage_type == "csr_graph":
             os.makedirs(base_dir, exist_ok=True)
             full_path = os.path.join(base_dir, f"{path_name}.pkl")
@@ -121,16 +121,16 @@ class StorageManager:
         fast_test: bool = False
     ) -> str:
         """
-        取得 CSR Graph cache 路徑（向後相容）
+        取得圖 cache 路徑（.pkl；擴充用途）
         
         Args:
-            data_type: 資料類型（DI, GEN）
+            data_type: 資料類型（ENR, TST, …）
             data_mode: 資料模式（natural_text, markdown 等）
-            method: 方法名稱（khop, bridge 等）
+            method: 方法名稱
             fast_test: 是否為快速測試
         
         Returns:
-            完整的 CSR Graph cache 檔案路徑
+            完整的 graph cache 檔案路徑
         """
         csr_dir = self.storage_dirs["csr_graph"]
         os.makedirs(csr_dir, exist_ok=True)
@@ -221,7 +221,7 @@ def get_csr_graph_path(
     root_dir: Optional[str] = None
 ) -> str:
     """
-    取得 CSR Graph cache 路徑的便捷函數
+    取得圖 cache 路徑的便捷函數
     
     Args:
         data_type: 資料類型
@@ -231,7 +231,7 @@ def get_csr_graph_path(
         root_dir: Storage 根目錄
     
     Returns:
-        CSR Graph cache 檔案路徑
+        graph cache 檔案路徑
     """
     global _storage_manager
     

@@ -1,7 +1,7 @@
 experiment:
-  name: csr_small_v1
-  domain: csr_small
-  description: "CSR 小資料集（92筆）第一版：六軌出題（含跨實體與全域題型，Trend/Causal 使用隱含多跳 prompt）"
+  name: tst_small_v1
+  domain: tst_small
+  description: "TST 小資料集（92筆）第一版：六軌出題（含跨實體與全域題型，Trend/Causal 使用隱含多跳 prompt）"
 
 model:
   llm: gemma4

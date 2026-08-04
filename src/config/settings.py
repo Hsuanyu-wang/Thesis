@@ -55,13 +55,13 @@ class DataConfig:
             "DI": {
                 "document_file_path": self.raw_file_path_DI,
                 "qa_file_path": self.qa_file_path_DI,
-                "document_loader": "csr_raw_jsonl",
+                "document_loader": "tst_jsonl",
                 "qa_loader": "csr_csv",
             },
             "GEN": {
                 "document_file_path": self.raw_file_path_GEN,
                 "qa_file_path": self.qa_file_path_GEN,
-                "document_loader": "csr_raw_jsonl",
+                "document_loader": "tst_jsonl",
                 "qa_loader": "csr_jsonl",
             },
         }
@@ -95,7 +95,7 @@ class DataConfig:
     def get_document_loader(self, data_type: str) -> str:
         """取得文件載入器類型。"""
         dataset_config = self.get_dataset_config(data_type)
-        return dataset_config.get("document_loader", "csr_raw_jsonl")
+        return dataset_config.get("document_loader", "tst_jsonl")
 
     def get_qa_loader(self, data_type: str) -> str:
         """取得 QA 載入器類型。"""

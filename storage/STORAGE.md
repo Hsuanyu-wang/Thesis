@@ -11,7 +11,7 @@ All runtime artifacts are written under this project's `storage/` (not the paren
 | `storage/schema_cache/` | Cached ISI / schema induction results | **Yes**（ISI） |
 | `storage/vector_index/` | LlamaIndex vector indexes (if persisted) | No（對照方法） |
 | `storage/graph_index/` | PropertyGraph indexes | No（擴充） |
-| `storage/csr_graph/` | CSR graph `.pkl` caches | No（擴充） |
+| `storage/csr_graph/` | optional graph `.pkl` caches（擴充） | No（擴充） |
 
 Empty type folders are **not** pre-created; they appear only when that path is first requested.
 
@@ -46,4 +46,4 @@ Examples:
 
 - Vector store: **nano-vectordb** (`vdb_chunks.json`, `vdb_entities.json`, `vdb_relationships.json`)
 - Graph: `graph_chunk_entity_relation.graphml`
-- Optional Neo4j: `python scripts/export_to_neo4j.py --graphml <path> ...`
+- Optional Neo4j: `python other/scripts/export_to_neo4j.py --graphml <path> ...`
