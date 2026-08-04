@@ -36,11 +36,11 @@ pip install -r requirements.txt
 
 ### 1.3 設定 `config.yml`（Ollama）
 
-專案根目錄 [`config.yml`](config.yml) 為主要設定檔（預設 `localhost`；遠端 Ollama 請改 IP）：
+專案根目錄 [`config.yml`](config.yml) 為主要設定檔。`ollama_url` 範例為本機 server：
 
 ```yaml
 model:
-  ollama_url: "http://localhost:11434"    # 改成你的 Ollama
+  ollama_url: "http://localhost:11434"    # 範例；遠端改 http://<server-ip>:11434
   llm_model: "qwen2.5:7b"
   embed_model: "nomic-embed-text"
   embed_dim: 768
@@ -51,13 +51,22 @@ builder_model:
 
 eval_model:
   ollama_url: "http://localhost:11434"
-  llm_model: "qwen2.5:7b"
+  llm_model: "gemma4"                     # LLM-as-Judge；產 QA（Ragas_GEN）預設同為 gemma4
 ```
 
+**拉模型請在 Ollama server 主機端執行**（不是跑本專案的 container／client 端）。例如 server 在本機、且 `ollama_url` 為 `http://localhost:11434` 時：
+
 ```bash
+# 在 Ollama server 主機上
 ollama pull qwen2.5:7b
+ollama pull gemma4
 ollama pull nomic-embed-text
+
+# 確認已安裝的模型
+ollama list
 ```
+
+若 Ollama 裝在遠端機器，請 SSH 到該主機再執行上述指令；`config.yml` 的 `ollama_url` 指向同一台 server 即可。
 
 可用 CLI 覆蓋：`--ollama_url`、`--llm_model`、`--builder_llm_model`、`--eval_llm_model`。  
 路徑皆相對專案根目錄。

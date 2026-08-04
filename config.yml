@@ -1,6 +1,7 @@
 # Enhanced_Index_GraphRAG — portable config (paths relative to repo root)
 
 model:
+  # 範例：本機 Ollama；遠端請改成 http://<server-ip>:11434
   ollama_url: "http://localhost:11434"
   llm_model: "qwen2.5:7b"
   embed_model: "nomic-embed-text"
@@ -12,7 +13,7 @@ builder_model:
 
 eval_model:
   ollama_url: "http://localhost:11434"
-  llm_model: "qwen2.5:7b"
+  llm_model: "gemma4"
 
 data:
   datasets:
