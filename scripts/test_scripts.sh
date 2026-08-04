@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Enhanced_Index_GraphRAG — smoke / fast verification (handover)
-# Same methods as main_scripts.sh (naive / mix / ISI / ISI+SER / SER /
+# Same methods as main_scripts.sh (Naive / LightRAG / ISI / ISI+SER / SER /
 # Step Decompose / Pure LLM), but with --qa_dataset_fast_test (2 docs + 2 QA)
 # and a smaller ISI ratio. For full experiments use main_scripts.sh.
 set -euo pipefail
@@ -48,7 +48,7 @@ for DATA_TYPE in "${DATA_TYPES[@]}"; do
     fi
 
     echo "=================================================="
-    echo "[SMOKE] NAIVE"
+    echo "[SMOKE] Naive"
     echo "=================================================="
     python run_evaluation.py \
       --graph_type lightrag \
@@ -56,13 +56,13 @@ for DATA_TYPE in "${DATA_TYPES[@]}"; do
       --data_type "$DATA_TYPE" \
       --qa_csv "$SELECTED_QA_CSV" \
       "${LLM_ARGS[@]}" \
-      --postfix "${POSTFIX_MODEL_PREFIX}smoke_naive" \
+      --postfix "${POSTFIX_MODEL_PREFIX}smoke_Naive" \
       --ollama_url "$OLLAMA_URL" \
       --eval_metrics_mode kfc_only \
       "${FAST_ARGS[@]}"
 
     echo "=================================================="
-    echo "[SMOKE] MIX"
+    echo "[SMOKE] LightRAG"
     echo "=================================================="
     python run_evaluation.py \
       --graph_type lightrag \
@@ -70,7 +70,7 @@ for DATA_TYPE in "${DATA_TYPES[@]}"; do
       --data_type "$DATA_TYPE" \
       --qa_csv "$SELECTED_QA_CSV" \
       "${LLM_ARGS[@]}" \
-      --postfix "${POSTFIX_MODEL_PREFIX}smoke_mix" \
+      --postfix "${POSTFIX_MODEL_PREFIX}smoke_LightRAG" \
       --ollama_url "$OLLAMA_URL" \
       --eval_metrics_mode kfc_only \
       "${FAST_ARGS[@]}"

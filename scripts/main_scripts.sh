@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Enhanced_Index_GraphRAG — main experiment driver (handover)
-# Methods: LightRAG naive/mix, ISI (Iterative Schema Induction), SER, ISI+SER,
+# Methods: Naive, LightRAG (mix mode), ISI, SER, ISI+SER,
 #          LlamaIndex Step Decompose, Pure LLM
 set -euo pipefail
 
@@ -42,7 +42,7 @@ for DATA_TYPE in "${DATA_TYPES[@]}"; do
     fi
 
     echo "=================================================="
-    echo "NAIVE 50_0_50"
+    echo "Naive 50_0_50"
     echo "=================================================="
     python run_evaluation.py \
       --graph_type lightrag \
@@ -50,12 +50,12 @@ for DATA_TYPE in "${DATA_TYPES[@]}"; do
       --data_type "$DATA_TYPE" \
       --qa_csv "$SELECTED_QA_CSV" \
       "${LLM_ARGS[@]}" \
-      --postfix "${POSTFIX_MODEL_PREFIX}50_0_50" \
+      --postfix "${POSTFIX_MODEL_PREFIX}Naive_50_0_50" \
       --ollama_url "$OLLAMA_URL" \
       --eval_metrics_mode kfc_only
 
     echo "=================================================="
-    echo "MIX 50_0_50"
+    echo "LightRAG 50_0_50"
     echo "=================================================="
     python run_evaluation.py \
       --graph_type lightrag \
@@ -63,7 +63,7 @@ for DATA_TYPE in "${DATA_TYPES[@]}"; do
       --data_type "$DATA_TYPE" \
       --qa_csv "$SELECTED_QA_CSV" \
       "${LLM_ARGS[@]}" \
-      --postfix "${POSTFIX_MODEL_PREFIX}50_0_50" \
+      --postfix "${POSTFIX_MODEL_PREFIX}LightRAG_50_0_50" \
       --ollama_url "$OLLAMA_URL" \
       --eval_metrics_mode kfc_only
 

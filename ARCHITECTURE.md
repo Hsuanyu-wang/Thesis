@@ -37,7 +37,7 @@ scripts/run_evaluation.py
 | `config/settings.py` | `config.yml`、模型初始化 |
 | `data/loaders.py` · `processors.py` | QA／語料載入（`enr_jsonl` / `tst_jsonl`） |
 | `rag/schema/` | ISI（`iterative_schema_induction`） |
-| `rag/graph/lightrag.py` | LightRAG naive／mix |
+| `rag/graph/lightrag.py` | LightRAG 建圖／查詢（Naive＝naive mode；LightRAG＝mix mode） |
 | `rag/plugins/lightrag_similar_entity_merge.py` | SER |
 | `rag/wrappers/lightrag_wrapper.py` | LightRAG 評估包裝 |
 | `rag/wrappers/pure_llm_wrapper.py` | Pure LLM |

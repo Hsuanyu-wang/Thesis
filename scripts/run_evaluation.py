@@ -64,6 +64,16 @@ _OTHER_MOVED_MSG = (
 def _require_other_feature(name: str) -> None:
     raise RuntimeError(f"{name}：{_OTHER_MOVED_MSG}")
 
+
+def _lightrag_display_name(mode: str) -> str:
+    """對外呈現名稱：mix → LightRAG；naive → Naive；其餘維持 LightRAG_<Mode>。"""
+    if mode == "mix":
+        return "LightRAG"
+    if mode == "naive":
+        return "Naive"
+    return f"LightRAG_{mode.capitalize()}"
+
+
 nest_asyncio.apply()
 
 
@@ -1141,7 +1151,7 @@ def _setup_lightrag(args, Settings, pipelines_to_test):
         elif args.lightrag_mode == "all":
             for mode in ["local", "global", "mix", "bypass", "hybrid", "naive"]:
                 wrapper = LightRAGWrapper(
-                    name=f"LightRAG_{mode.capitalize()}",
+                    name=_lightrag_display_name(mode),
                     rag_instance=lightrag_instance,
                     mode=mode,
                     schema_info=schema_info,
@@ -1163,7 +1173,7 @@ def _setup_lightrag(args, Settings, pipelines_to_test):
             pipelines_to_test.append(wrapper)
         else:
             wrapper = LightRAGWrapper(
-                name=f"LightRAG_{args.lightrag_mode.capitalize()}",
+                name=_lightrag_display_name(args.lightrag_mode),
                 rag_instance=lightrag_instance,
                 mode=args.lightrag_mode,
                 schema_info=schema_info,

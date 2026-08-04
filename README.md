@@ -1,6 +1,6 @@
 # Enhanced_Index_GraphRAG
 
-論文方法交接專案：LightRAG（naive / mix）、**ISI**（Iterative Schema Induction）、**SER**（Similar Entity Merge），以及 Step Decomposition / Pure LLM 對照評估。
+論文方法交接專案：**Naive**、**LightRAG**（內部使用 mix mode）、**ISI**（Iterative Schema Induction）、**SER**（Similar Entity Merge），以及 Step Decomposition / Pure LLM 對照評估。
 
 遠端倉庫：`https://github.com/Hsuanyu-wang/Thesis.git`
 
@@ -94,7 +94,7 @@ python -c "from src.config.settings import get_settings; from src.data.processor
 # 冒煙：與 main 相同方法集合，但 ENR + 少文件／少題／較小 ISI ratio
 bash scripts/test_scripts.sh
 
-# 完整批次：ENR / TST / TST_FULL × naive / mix / ISI / ISI+SER / SER / StepDecompose / PureLLM
+# 完整批次：ENR / TST / TST_FULL × Naive / LightRAG / ISI / ISI+SER / SER / StepDecompose / PureLLM
 bash scripts/main_scripts.sh
 ```
 
@@ -103,9 +103,13 @@ bash scripts/main_scripts.sh
 ```bash
 QA=../Data/Ragas_GEN/ENR/Timeline_QA_20260417_124713_50_0_50.csv
 
-# LightRAG mix
+# Naive（LightRAG naive mode）
+python run_evaluation.py --graph_type lightrag --lightrag_mode naive \
+  --data_type ENR --qa_csv "$QA" --postfix Naive_50_0_50 --eval_metrics_mode kfc_only
+
+# LightRAG（LightRAG mix mode）
 python run_evaluation.py --graph_type lightrag --lightrag_mode mix \
-  --data_type ENR --qa_csv "$QA" --postfix 50_0_50 --eval_metrics_mode kfc_only
+  --data_type ENR --qa_csv "$QA" --postfix LightRAG_50_0_50 --eval_metrics_mode kfc_only
 
 # ISI
 python run_evaluation.py --graph_type lightrag --lightrag_mode mix \
@@ -160,10 +164,10 @@ Thesis/
 | 資料與資料處理 | `Data/` | 語料；`preprocess/` 前處理；`Ragas_GEN/` 驗證問題生成 |
 | Data input | `src/data/` | 執行期載入語料與 QA |
 | ISI | `src/rag/schema/` | Iterative Schema Induction |
-| Extraction + LightRAG mix | `src/rag/graph/lightrag.py`、`graph_builder/lightrag_builder.py`、`wrappers/lightrag_wrapper.py` | 建圖與 mix 檢索／生成 |
+| Extraction + LightRAG | `src/rag/graph/lightrag.py`、`graph_builder/lightrag_builder.py`、`wrappers/lightrag_wrapper.py` | 建圖與檢索／生成（預設 mix mode） |
 | SER | `src/rag/plugins/lightrag_similar_entity_merge.py` | Similar Entity Merge |
 | Storage | `src/storage/` + `storage/` | 路徑管理與執行期索引 |
-| Retrieval & generation | 同上 LightRAG mix pipeline | naive / mix 查詢作答 |
+| Retrieval & generation | 同上 LightRAG pipeline | Naive／LightRAG 查詢作答 |
 | 執行與評估 | `scripts/`、`src/evaluation/` | `run_evaluation.py`、`main_scripts.sh`、`test_scripts.sh` |
 | Results | `results/` | 評估報告 |
 | 非主線 | `other/` | PropertyGraph、MS GraphRAG、Neo4j 匯出等 |
@@ -171,7 +175,7 @@ Thesis/
 主線資料流：
 
 ```text
-Data → src/data → ISI(schema) → LightRAG 建圖 → SER(可選) → mix 檢索／生成 → evaluation → results
+Data → src/data → ISI(schema) → LightRAG 建圖 → SER(可選) → 檢索／生成 → evaluation → results
                          ↘ storage/lightrag · schema_cache ↙
 ```
 
@@ -197,7 +201,7 @@ flowchart TB
     isi["src/rag/schema/\nISI"]
     extract["src/rag/graph/lightrag.py\nsrc/graph_builder/lightrag_builder.py\nExtraction"]
     ser["src/rag/plugins/\nlightrag_similar_entity_merge.py\nSER"]
-    gen["src/rag/wrappers/lightrag_wrapper.py\nRetrieval and generation mix"]
+    gen["src/rag/wrappers/lightrag_wrapper.py\nRetrieval and generation"]
     evalMod["src/evaluation/"]
   end
 
@@ -224,7 +228,7 @@ flowchart TB
 | ISI | `src/rag/schema/` |
 | 建圖 Extraction | `src/rag/graph/lightrag.py`、`src/graph_builder/lightrag_builder.py` |
 | SER | `src/rag/plugins/lightrag_similar_entity_merge.py` |
-| Retrieval & generation（mix） | `src/rag/wrappers/lightrag_wrapper.py` |
+| Retrieval & generation（LightRAG） | `src/rag/wrappers/lightrag_wrapper.py` |
 | 評估 | `src/evaluation/` → `results/` |
 | 索引快取 | `src/storage/` → `storage/` |
 

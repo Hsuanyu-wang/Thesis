@@ -27,8 +27,8 @@ Examples:
 
 | Method | Example directory |
 |--------|-------------------|
-| LightRAG naive | `ENR_lightrag_default_naive` |
-| LightRAG mix | `ENR_lightrag_default_mix` |
+| Naive | `ENR_lightrag_default_naive` |
+| LightRAG（mix mode） | `ENR_lightrag_default_mix` |
 | ISI (ratio=0.5) | `ENR_isi_r50_mix` |
 | SER (thr=0.9, name_desc) | `ENR_lightrag_default_mix_simmerge_t0_90_name_desc` |
 | ISI+SER | `ENR_isi_r50_mix_simmerge_t0_90_name_desc` |
