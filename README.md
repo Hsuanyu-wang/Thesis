@@ -4,6 +4,13 @@
 
 遠端倉庫：`https://github.com/Hsuanyu-wang/EI_GraphRAG.git`
 
+### Server 路徑（192.168.63.174）
+
+| 用途 | 路徑 |
+|------|------|
+| **當前可用專案** | `/home/iir/work/yxwang/Thesis_YX_Final` |
+| **最原始實驗與圖譜紀錄（舊版）** | `/home/iir/work/yxwang/Eval_KG_RAG/End_to_End_RAG` |
+
 ---
 
 ## 1. 環境設置
