@@ -9,7 +9,7 @@
 | 用途 | 路徑 |
 |------|------|
 | **當前可用專案** | `/home/iir/work/yxwang/Thesis_YX_Final` |
-| **最原始實驗與圖譜紀錄（舊版）** | `/home/iir/work/yxwang/Eval_KG_RAG/End_to_End_RAG` |
+| **最原始實驗與圖譜紀錄** | `/home/iir/work/yxwang/Eval_KG_RAG/End_to_End_RAG` |
 
 ---
 
